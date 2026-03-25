@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MINDGRID – AI-Powered Logic Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="scanlines"></div>
+
+  <div class="app-wrapper">
+
+    <header class="hdr">
+      <div class="hdr-left">
+        <span class="hdr-tag">SYS://NEURAL_GRID</span>
+        <div class="hdr-status"><span class="status-dot"></span><span>AI ACTIVE</span></div>
+      </div>
+      <h1 class="logo">MIND<span>GRID</span></h1>
+      <div class="hdr-right">
+        <span class="hdr-tag">v2.4.1</span>
+        <div class="hdr-tag danger" id="threat-level">THREAT: LOW</div>
+      </div>
+    </header>
+
+    <main class="main-layout">
+
+      <!-- LEFT: Game Grid -->
+      <section class="grid-section">
+        <div class="grid-label">ARENA MATRIX — 5×5</div>
+        <div class="grid-container">
+          <div class="grid-scanline"></div>
+          <div id="game-grid" class="game-grid"></div>
+        </div>
+        <div class="grid-footer">
+          <span id="coord-display">COORD: [—,—]</span>
+          <span id="path-status">PATH: OPEN</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: Side Panel -->
+      <aside class="side-panel">
+
+        <div class="panel-block stats-block">
+          <div class="block-title">◈ METRICS</div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-val" id="stat-level">01</div>
+              <div class="stat-lbl">LEVEL</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-moves">00</div>
+              <div class="stat-lbl">MOVES</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-shifts">00</div>
+              <div class="stat-lbl">SHIFTS</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-score">0000</div>
+              <div class="stat-lbl">SCORE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block legend-block">
+          <div class="block-title">◈ LEGEND</div>
+          <div class="legend-list">
+            <div class="legend-item">
+              <div class="legend-cell player-cell"></div>
+              <div class="legend-info">
+                <span class="legend-name">AGENT</span>
+                <span class="legend-desc">Navigate to the target</span>
+              </div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-cell goal-cell"></div>
+              <div class="legend-info">
+                <span class="legend-name">TARGET</span>
+                <span class="legend-desc">Reach this node to win</span>
+              </div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-cell obstacle-cell"></div>
+              <div class="legend-info">
+                <span class="legend-name">BARRIER</span>
+                <span class="legend-desc">AI blockers — they adapt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block controls-block">
+          <div class="block-title">◈ CONTROLS</div>
+          <div class="dpad">
+            <div class="dpad-row">
+              <button class="dpad-btn" id="btn-up" aria-label="Move Up">
+                <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+              </button>
+            </div>
+            <div class="dpad-row mid">
+              <button class="dpad-btn" id="btn-left" aria-label="Move Left">
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div class="dpad-center"><div class="dpad-dot"></div></div>
+              <button class="dpad-btn" id="btn-right" aria-label="Move Right">
+                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+            <div class="dpad-row">
+              <button class="dpad-btn" id="btn-down" aria-label="Move Down">
+                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block log-block">
+          <div class="block-title">◈ AI AGENT LOG <span class="log-live">● LIVE</span></div>
+          <div id="ai-log" class="ai-log">
+            <div class="log-entry boot">
+              <span class="log-time">[BOOT]</span>
+              <span class="log-msg">MINDGRID neural engine initializing…</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <footer class="game-footer">
+      <button class="action-btn secondary" id="btn-hint">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        HINT
+      </button>
+      <div class="footer-center">
+        <div class="progress-bar-wrap">
+          <div class="progress-label">LEVEL PROGRESS</div>
+          <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+      </div>
+      <button class="action-btn primary" id="btn-new">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        NEW GAME
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Win Overlay -->
+  <div id="overlay-win" class="game-overlay hidden">
+    <div class="overlay-box win-box">
+      <div class="overlay-title win-title" data-text="OBJECTIVE COMPLETE">OBJECTIVE COMPLETE</div>
+      <div class="overlay-sub">Neural pathway conquered in <span id="win-moves">0</span> moves</div>
+      <div class="overlay-score">SCORE: <span id="win-score">0000</span></div>
+      <button class="action-btn primary large" id="btn-next-level">NEXT LEVEL ▶</button>
+    </div>
+  </div>
+
+  <!-- Lose Overlay -->
+  <div id="overlay-lose" class="game-overlay hidden">
+    <div class="overlay-box lose-box">
+      <div class="overlay-title lose-title" data-text="NEURAL OVERLOAD">NEURAL OVERLOAD</div>
+      <div class="overlay-sub">Agent path blocked. Recalibrating…</div>
+      <button class="action-btn danger large" id="btn-retry">RETRY ↺</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
